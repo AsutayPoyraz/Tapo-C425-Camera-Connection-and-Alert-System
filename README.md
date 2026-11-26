@@ -1,32 +1,32 @@
-# Tapo Yerel Alarm Botu (Ses + Konsol Uyarısı)
+# Tapo Local Alert Bot (Sound + Console Alert)
 
-Tapo kameranızdaki hareket/alarm olaylarını izler; yeni bir olay algıladığında
-bilgisayarınızdan birkaç kez bip sesi çalar ve terminalde büyük, belirgin bir
-uyarı yazısı gösterir. **İnternete veya WhatsApp'a ihtiyaç yoktur**, tamamen
-yerel ağ üzerinden çalışır.
+Monitors motion/alarm events from your Tapo camera; when a new event is
+detected, it plays a short beep sequence on your computer and prints a large,
+clearly visible warning in the terminal. **No internet or WhatsApp required**
+— it works entirely over your local network.
 
-Bu script'in çalıştığı an bilgisayarınızın açık ve scriptin çalışır durumda
-olması gerekir. Bilgisayar kapalıyken veya script durdurulduğunda uyarı gelmez.
+Your computer must be on and the script must be running for alerts to work.
+If the computer is off or the script is stopped, you will not receive alerts.
 
-## 1. Giriş bilgilerini hazırlayın
+## 1. Prepare your credentials
 
-**C425 ve diğer pilli Tapo kameralar "Kamera Hesabı" özelliğini desteklemez**
-(bu özellik sadece adaptörle çalışan modellerde var). Bu yüzden
-`config.yaml`'da:
+**The C425 and other battery-powered Tapo cameras do not support the
+"Camera Account" feature** (that feature only exists on adapter-powered
+models). Because of this, in `config.yaml`:
 
-- `username` alanını `"admin"` olarak bırakın.
-- `password` alanına **Tapo uygulamasına giriş yaptığınız TP-Link/Tapo hesap
-  şifrenizi** yazın (e-posta adresinizle giriş yaptığınız hesabın şifresi).
+- Leave `username` as `"admin"`.
+- Put **the password you use to log into the Tapo app** (your TP-Link/Tapo
+  account password, the one tied to your email) in the `password` field.
 
-Kameranın yerel IP adresini öğrenmek için: Tapo app > kameranıza girin >
-**Cihaz Ayarları > Cihaz Bilgisi**.
+To find your camera's local IP address: open the Tapo app > go to your
+camera > **Device Settings > Device Info**.
 
-> Eğer elinizde adaptörle çalışan başka bir Tapo kameranız olursa, o modellerde
-> gerçekten **Gelişmiş Ayarlar > Kamera Hesabı** menüsü çıkar ve orada ayrı bir
-> kullanıcı adı/şifre oluşturabilirsiniz; o durumda `username`/`password`
-> alanlarına o bilgileri yazmanız yeterli olur.
+> If you happen to have another, adapter-powered Tapo camera, those models
+> do have a real **Advanced Settings > Camera Account** menu where you can
+> create a separate username/password. In that case just put those
+> credentials in the `username`/`password` fields instead.
 
-## 2. Kurulum
+## 2. Setup
 
 ```bash
 cd tapo-whatsapp-alert
@@ -35,57 +35,72 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## 3. Ayarları doldurun
+## 3. Fill in the settings
 
-`config.yaml` dosyasını açıp aşağıdakileri kendi bilgilerinizle değiştirin:
+Open `config.yaml` and replace the placeholders with your own values:
 
-- `camera.host` → kameranın yerel IP'si (4 bölümlü, örn. `192.168.1.104`)
-- `camera.password` → Tapo hesabınızın şifresi
+- `camera.host` → the camera's local IP (4 parts, e.g. `192.168.1.104`)
+- `camera.password` → your Tapo account password
 
-## 4. Çalıştırın
+## 4. Run it
 
 ```bash
 python alert.py
 ```
 
-Başarıyla başladığında terminalde "Bağlantı başarılı, ... izleniyor" yazısı
-görünür. Kamera bir hareket algıladığında birkaç saniye içinde bilgisayarınızdan
-bip sesleri duyar, terminalde de büyük bir ALARM uyarısı görürsünüz.
+On success you'll see "Connection successful, monitoring ..." in the
+terminal. When the camera detects motion, within a few seconds your computer
+will beep and a large ALARM banner will appear in the terminal.
 
-## Ayar ipuçları
+## Settings tips
 
-- **`poll_interval_seconds`**: C425 gibi pille çalışan kameralarda çok sık
-  sorgulamak pil ömrünü kısaltır ve kameradan hata dönmesine (rate limit)
-  neden olabilir. 20-30 saniye güvenli bir aralıktır.
-- **`cooldown_seconds`**: Biri bahçede dolaşırken art arda onlarca uyarı
-  verilmesini önlemek için art arda gelen olaylarda minimum bekleme süresi.
-- Script, kamera bağlantısı koptuğunda (örn. kırmızı ışık/wifi sorunu) hatayı
-  yakalayıp birkaç saniye sonra otomatik yeniden bağlanmayı dener; siz manuel
-  müdahale etmek zorunda kalmazsınız.
-- Sesin duyulmadığını fark ederseniz bilgisayarın ses seviyesini kontrol edin;
-  `winsound.Beep` sistem ses seviyesini kullanır.
+- **`poll_interval_seconds`**: on battery-powered cameras like the C425,
+  polling too often drains the battery faster and can cause the camera to
+  return errors (rate limiting). 20–30 seconds is a safe range.
+- **`cooldown_seconds`**: minimum wait time between consecutive alerts, so
+  you don't get dozens of alerts in a row while something moves around in
+  the yard.
+- The script catches connection drops (e.g. red light/Wi-Fi issues) and
+  automatically retries after a few seconds; you shouldn't need to
+  intervene manually.
+- If you don't hear the sound, check your computer's volume —
+  `winsound.Beep` uses the system volume.
 
-## Canlı (yaklaşık) izleme: live_view.py
+## Approximate live view: live_view.py
 
-C425 gerçek RTSP/sürekli video akışını desteklemediği için tam anlamıyla
-"canlı" bir yayın yapamıyoruz. Bunun yerine `live_view.py`, kameradan sürekli
-anlık görüntü (snapshot) çekip tarayıcınızda ~1.5 saniyede bir otomatik
-yeniliyor — gerçek zamanlıya çok yakın, akıcı bir video değil ama bahçe/kapı
-izlemek için pratikte işe yarar.
+Since the C425 doesn't support a real continuous RTSP video stream, we can't
+offer a true "live" feed. Instead, `live_view.py` repeatedly pulls a snapshot
+from the camera and auto-refreshes it in your browser every few seconds —
+not a smooth real-time video, but close enough in practice for keeping an
+eye on a yard or door.
 
-Çalıştırmak için (aynı `config.yaml`'ı kullanır, ek bir ayar gerekmez):
+To run it (uses the same `config.yaml`, no extra setup needed):
 
 ```powershell
 python live_view.py
 ```
 
-Terminalde "Tarayıcıdan açın: http://127.0.0.1:5000" yazısını gördükten sonra
-tarayıcınızda bu adresi açın. `alert.py` ile aynı anda da çalıştırabilirsiniz
-(ikisi de kameraya ayrı ayrı bağlanır), yani bir yandan izlerken bir yandan
-alarm sesi almaya devam edersiniz.
+Once you see "Open this in your browser: http://127.0.0.1:8080" in the
+terminal, open that address in your browser. You can run this at the same
+time as `alert.py` (each connects to the camera separately), so you can
+watch the feed while still getting alarm sounds.
 
-## Daha sonra isterseniz
+## Later, if you want
 
-Bilgisayarınız her zaman açık değilse ve uzaktan (dışarıdayken) bildirim almak
-isterseniz, ileride bu yapıyı Telegram botu veya e-posta gibi internete
-dayalı bir bildirim yöntemiyle genişletebiliriz.
+If your computer isn't always on and you want remote (away-from-home)
+notifications, this setup could later be extended with an internet-based
+notification method such as a Telegram bot or email.
+
+---
+
+## ⚠️ Disclaimer
+
+This is a personal/hobby project, still a work in progress. Some known
+issues and edge cases (connection handling, error reporting, camera
+quirks, etc.) have **not** been fully fixed yet in this version. It is
+provided "as is", without any warranty of reliability, security, or
+fitness for a particular purpose — including for something as important
+as home security monitoring. **By using this script, you accept full
+responsibility for any consequences of its use** (missed alerts, false
+alerts, exposed credentials, downtime, or anything else). Use at your own
+risk, and don't rely on it as your only means of security monitoring.
