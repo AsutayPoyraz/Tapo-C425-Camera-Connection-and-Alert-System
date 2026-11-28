@@ -39,7 +39,7 @@ pip install -r requirements.txt
 
 Open `config.yaml` and replace the placeholders with your own values:
 
-- `camera.host` → the camera's local IP (4 parts, e.g. `192.168.1.104`)
+- `camera.host` → the camera's local IP (4 parts, e.g. `192.168.1.xxx`)
 - `camera.password` → your Tapo account password
 
 ## 4. Run it
